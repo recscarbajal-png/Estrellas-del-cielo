@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noche de Estrellas – Cita Virtual</title>
+    <meta name="description" content="Una cita virtual guiada para conectar bajo el mismo cielo.">
+    
+    <!-- Estilos CSS en el mismo documento -->
+    <style>
+        /* --- RESET Y CONFIGURACIÓN BASE --- */
+        :root {
+            --color-bg: #0a0c1c;
+            --color-text: #d1d5db;
+            --color-primary: #8b5cf6;
+            --color-primary-glow: rgba(139, 92, 246, 0.3);
+            --color-secondary: #1e293b;
+            --color-secondary-light: #334155;
+            --color-accent: #f59e0b;
+            --color-success: #10b981;
+            --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --border-radius: 0.75rem;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* --- ANIMACIÓN DE FONDO ESTRELLADO --- */
+        @keyframes move-stars {
+            from { transform: translateY(0px); }
+            to   { transform: translateY(-2000px); }
+        }
+
+        .stars-bg, .stars-bg-2, .stars-bg-3 {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: -1;
+        }
+
+        .stars-bg { background: transparent url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="10" cy="10" r="0.5" fill="white"/><circle cx="50" cy="30" r="0.5" fill="white"/><circle cx="80" cy="70" r="0.5" fill="white"/><circle cx="30" cy="90" r="0.5" fill="white"/></svg>') repeat; animation: move-stars 200s linear infinite; }
+        .stars-bg-2 { background: transparent url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><circle cx="20" cy="150" r="0.8" fill="white"/><circle cx="100" cy="60" r="0.8" fill="white"/><circle cx="180" cy="110" r="0.8" fill="white"/><circle cx="60" cy="20" r="0.8" fill="white"/></svg>') repeat; animation: move-stars 150s linear infinite; }
+        .stars-bg-3 { background: transparent url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><circle cx="40" cy="250" r="1" fill="white"/><circle cx="200" cy="120" r="1" fill="white"/><circle cx="280" cy="220" r="1" fill="white"/><circle cx="120" cy="40" r="1" fill="white"/></svg>') repeat; animation: move-stars 100s linear infinite; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .stars-bg, .stars-bg-2, .stars-bg-3 { animation: none; }
+        }
+
+        /* --- UTILIDADES Y COMPONENTES GENERALES --- */
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        h1, h2, h3 {
+            color: #fff;
+            line-height: 1.2;
+            font-weight: 600;
+        }
+        h1 { font-size: clamp(2.2rem, 5vw, 3.5rem); }
+        h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 2rem; }
+        h3 { font-size: clamp(1.2rem, 3vw, 1.5rem); margin-bottom: 1.5rem; color: var(--color-accent); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 999px;
+            border: 1px solid var(--color-primary);
+            color: var(--color-primary);
+            background-color: transparent;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn:hover { 
+            background-color: var(--color-primary); 
+            color: #fff;
+            box-shadow: 0 0 15px var(--color-primary-glow);
+            transform: translateY(-2px);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            background-color: transparent;
+        }
+        .btn svg { width: 1.2em; height: 1.2em; }
+        
+        .card {
+            background-image: linear-gradient(145deg, var(--color-secondary), #182231);
+            border: 1px solid var(--color-secondary-light);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fade-in-up 0.6s ease forwards;
+        }
+
+        .print-cover {
+            display: none;
+        }
+
+        @keyframes fade-in-up {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .card { animation: none; opacity: 1; transform: none; }
+        }
+
+        /* --- HEADER Y HERO --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .hero h1 {
+            animation: text-glow 3s ease-in-out infinite alternate;
+        }
+        .hero .subtitle {
+            font-size: 1.25rem;
+            margin: 1.5rem 0 2.5rem;
+            max-width: 600px;
+            color: var(--color-text);
+        }
+
+        .cta-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+        
+        @keyframes text-glow {
+            from { text-shadow: 0 0 8px var(--color-primary-glow), 0 0 12px var(--color-primary-glow); }
+            to   { text-shadow: 0 0 12px var(--color-primary-glow), 0 0 24px var(--color-primary-glow); }
+        }
+
+        /* --- COUNTDOWN --- */
+        .countdown-wrapper {
+            background-color: rgba(10, 12, 28, 0.5);
+            backdrop-filter: blur(8px);
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid var(--color-secondary-light);
+            margin: 2.5rem auto;
+        }
+        .countdown {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            font-weight: bold;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .countdown-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .countdown-item span:first-child {
+            font-size: 2.25rem;
+            line-height: 1;
+            color: var(--color-primary);
+        }
+        .countdown-item span:last-child {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            opacity: 0.8;
+        }
+        #countdown-message {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--color-accent);
+            animation: flash 1s ease;
+        }
+        @keyframes flash {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+
+        .countdown-settings {
+            margin-top: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.8rem;
+        }
+
+        .countdown-reset-btn {
+            background: none;
+            border: 1px solid var(--color-secondary-light);
+            color: var(--color-text);
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+        .countdown-reset-btn:hover {
+            background-color: var(--color-secondary-light);
+            color: #fff;
+        }
+
+        /* --- NAVEGACIÓN STICKY Y PROGRESO --- */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+            width: 0%;
+            z-index: 50;
+            transition: width 0.1s linear;
+        }
+
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            background-color: rgba(10, 12, 28, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 40;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--color-secondary-light);
+        }
+        .sticky-nav-inner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .nav-pill {
+            padding: 0.5rem 1.25rem;
+            border: 1px solid var(--color-secondary-light);
+            border-radius: 999px;
+            text-decoration: none;
+            color: var(--color-text);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nav-pill:hover, .nav-pill.active {
+            background-color: var(--color-primary);
+            color: #fff;
+            border-color: var(--color-primary);
+        }
+        .nav-pill .check-icon {
+            width: 1em;
+            height: 1em;
+            stroke: currentColor;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.3s ease;
+        }
+        .nav-pill.completed .check-icon {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .nav-pill.completed {
+            background-color: var(--color-success);
+            border-color: var(--color-success);
+            color: var(--color-bg);
+        }
+
+
+        /* --- ESTACIONES DEL ITINERARIO --- */
+        .station {
+            padding: 5rem 0;
+            border-bottom: 1px solid var(--color-secondary-light);
+            scroll-margin-top: 80px; /* Offset for sticky nav */
+        }
+        .station:last-of-type { border-bottom: none; }
+        .station-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .station-check {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .station-check input[type="checkbox"] {
+            width: 1.2em;
+            height: 1.2em;
+            accent-color: var(--color-success);
+        }
+
+        /* --- FORMULARIOS --- */
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--color-text); }
+        input[type="text"], input[type="url"], textarea, input[type="datetime-local"] {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--color-secondary-light);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        input[type="text"]:focus, input[type="url"]:focus, textarea:focus, input[type="datetime-local"]:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-primary-glow);
+        }
+        textarea { resize: vertical; min-height: 100px; }
+
+        .char-counter {
+            font-size: 0.8rem;
+            text-align: right;
+            opacity: 0.7;
+        }
+
+        .editable-phrase {
+            font-style: italic;
+            padding: 0.75rem;
+            border: 1px dashed transparent;
+            border-radius: 0.25rem;
+            transition: all 0.2s ease;
+        }
+        .editable-phrase:hover, .editable-phrase:focus {
+            border-color: var(--color-secondary-light);
+            background-color: var(--color-secondary);
+            outline: none;
+        }
+        
+        .gemini-output { /* Re-used for user-written legend style */
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: rgba(10, 12, 28, 0.7);
+            border-left: 3px solid var(--color-accent);
+            border-radius: 0.25rem;
+            font-style: italic;
+            min-height: 50px;
+        }
+
+        /* --- ESTACIÓN 2: UPLOADER --- */
+        #drop-area {
+            border: 2px dashed var(--color-secondary-light);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        #drop-area.highlight {
+            border-color: var(--color-primary);
+            background-color: var(--color-primary-glow);
+        }
+        #gallery-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        #gallery-preview img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 0.5rem;
+            border: 2px solid var(--color-secondary-light);
+        }
+
+        /* --- ESTACIÓN 4: TIMER --- */
+        .timer-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        #timer-display { font-size: 2.5rem; font-weight: bold; color: var(--color-accent); }
+
+        /* --- GALERÍA CARRUSEL --- */
+        .carousel-container {
+            position: relative;
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+        .carousel-slide {
+            display: none;
+        }
+        .carousel-slide.active {
+            display: block;
+            animation: fade-in 0.5s ease;
+        }
+        .carousel-slide img {
+            width: 100%;
+            height: auto;
+            border-radius: var(--border-radius);
+            cursor: zoom-in;
+        }
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            transform: translateY(-50%);
+            padding: 0 0.5rem;
+        }
+        .carousel-nav button {
+            background-color: rgba(0,0,0,0.5);
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: background-color 0.2s ease;
+        }
+        .carousel-nav button:hover {
+            background-color: rgba(0,0,0,0.8);
+        }
+        .carousel-dots {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .carousel-dot {
+            cursor: pointer;
+            height: 12px;
+            width: 12px;
+            margin: 0 4px;
+            background-color: var(--color-secondary-light);
+            border-radius: 50%;
+            display: inline-block;
+            transition: background-color 0.3s ease;
+        }
+        .carousel-dot.active, .carousel-dot:hover { background-color: var(--color-primary); }
+
+        @keyframes fade-in {
+            from { opacity: 0.4; }
+            to { opacity: 1; }
+        }
+
+        /* --- MODAL LIGHTBOX --- */
+        #lightbox {
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        #lightbox.show { display: flex; }
+        #lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 0.5rem;
+        }
+        #lightbox .close-btn {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            color: white;
+            font-size: 2.5rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        
+        /* --- TRÍPTICO --- */
+        #triptych-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        @media (min-width: 768px) {
+            #triptych-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        #triptych-grid img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: var(--border-radius);
+            border: 2px solid var(--color-secondary-light);
+        }
+        #triptych-placeholder { text-align: center; padding: 2rem; }
+
+        /* --- RESUMEN FINAL --- */
+        #summary-content {
+            border-top: 1px solid var(--color-secondary-light);
+            padding-top: 2rem;
+        }
+        #summary-content h3 {
+            text-align: center;
+            color: var(--color-accent);
+            margin-bottom: 2rem;
+        }
+        #summary-content h4 {
+            color: var(--color-primary);
+            border-bottom: 1px solid var(--color-secondary-light);
+            padding-bottom: 0.5rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+        .summary-part {
+            margin-bottom: 2rem;
+        }
+        .summary-quote {
+            text-align: right;
+            font-size: 1.1rem;
+            color: var(--color-text);
+            border-left: 3px solid var(--color-primary);
+            padding-left: 1rem;
+            margin-top: 1rem;
+        }
+        .summary-gemini {
+            display: block;
+            background-color: var(--color-bg);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+        }
+        .summary-poem {
+            white-space: pre-wrap;
+            text-align: center;
+            font-style: italic;
+            background-color: var(--color-bg);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 0.5rem 0;
+        }
+        .summary-triptych {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .summary-triptych img {
+            width: 100%;
+            border-radius: 0.5rem;
+        }
+        .summary-final-quote {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        /* --- FOOTER --- */
+        .site-footer {
+            padding: 4rem 1.5rem;
+            text-align: center;
+            border-top: 1px solid var(--color-secondary-light);
+            margin-top: 4rem;
+        }
+        .footer-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* --- ESTILOS DE IMPRESIÓN --- */
+        @media print {
+            @page {
+                size: A5;
+                margin: 1.5cm;
+            }
+
+            body {
+                background-color: #fff;
+                color: #000;
+                font-size: 10pt;
+            }
+
+            .no-print, .sticky-nav, .countdown-wrapper, #progress-bar, .site-footer .footer-buttons, .station-check {
+                display: none !important;
+            }
+
+            h1, h2, h3 { color: #000; }
+            h1 { font-size: 24pt; text-align: center; }
+            h2 { font-size: 18pt; border-bottom: 1px solid #ccc; padding-bottom: 0.5rem; }
+            h3 { font-size: 14pt; color: #333; }
+
+            .print-cover {
+                page-break-after: always;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                height: 80vh;
+                text-align: center;
+            }
+            .print-cover::after {
+                content: attr(data-date);
+                display: block;
+                margin-top: 1rem;
+                font-size: 12pt;
+            }
+
+            .station {
+                page-break-before: always;
+                padding: 0;
+                border: none;
+            }
+
+            .card {
+                background: #f9f9f9;
+                border: 1px solid #eee;
+                padding: 1rem;
+                box-shadow: none;
+            }
+            
+            a { text-decoration: none; color: #000; }
+            .btn { display: none; }
+            
+            input[type="text"], textarea {
+                border: 1px solid #ccc;
+                background: #fff;
+                color: #000;
+                padding: 0.5rem;
+            }
+            /* Mostrar contenido de los inputs */
+            .print-content::after {
+                content: " " attr(data-print-content);
+                white-space: pre-wrap;
+                display: block;
+                padding: 0.5rem;
+                border: 1px solid #ddd;
+                min-height: 2rem;
+                border-radius: 4px;
+                background-color: #f9f9f9;
+            }
+            input, textarea { display: none; }
+            .print-content { margin-bottom: 1rem; }
+            .print-content label { display: block; font-weight: bold; margin-bottom: 0.25rem; }
+            
+            #resumen-section {
+                page-break-before: always;
+            }
+            .summary-triptych {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.5cm;
+            }
+            .summary-triptych img {
+                border: 1px solid #ccc;
+            }
+            .summary-gemini, .summary-poem {
+                background-color: #f9f9f9;
+                border: 1px solid #eee;
+                padding: 0.5rem;
+            }
+
+            .carousel-container { display: none; }
+            #triptych-section { page-break-before: always; }
+            #triptych-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5cm; }
+            #triptych-grid img { width: 100%; height: auto; border: 1px solid #ccc; }
+
+            .site-footer { border: none; padding-top: 1rem; }
+            .site-footer .editable-phrase { font-style: italic; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars-bg"></div>
+    <div class="stars-bg-2"></div>
+    <div class="stars-bg-3"></div>
+    
+    <div id="progress-bar"></div>
+
+    <header class="hero">
+        <div class="container">
+            <h1 id="main-title">Noche de Estrellas — Cita Virtual</h1>
+            <p class="subtitle">Dos personas. Dos lugares. Un mismo cielo para conectar y crear un recuerdo.</p>
+            <div style="margin: 2.5rem 0;">
+                 <a href="https://meet.google.com/hsr-wrki-wqs" target="_blank" rel="noopener noreferrer" class="btn" style="padding: 1rem 2rem; font-size: 1.1rem; border-width: 2px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width: 1.5em; height: 1.5em;"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"></path></svg>
+                    Unirse a la Cita Virtual
+                </a>
+            </div>
+            <div class="cta-buttons">
+                <a href="https://stellarium-web.org/" target="_blank" rel="noopener noreferrer" class="btn" aria-label="Abrir Stellarium Web en una nueva pestaña">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18.26l-7.053 3.948 1.575-7.928L.587 8.792l8.064-.928L12 .5l3.35 7.364 8.064.928-5.935 5.488 1.575 7.928z"></path></svg>
+                    Stellarium Web
+                </a>
+                <a href="https://artsandculture.google.com/search/streetview?project=streetviews" target="_blank" rel="noopener noreferrer" class="btn" aria-label="Abrir Google Arts & Culture en una nueva pestaña">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+                    Arts & Culture
+                </a>
+                <a href="https://www.louvre.fr/es/visitas-virtuales" target="_blank" rel="noopener noreferrer" class="btn" aria-label="Abrir visitas virtuales del Louvre en una nueva pestaña">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    Louvre Virtual
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <nav class="sticky-nav">
+        <div class="sticky-nav-inner container">
+            <a href="#estacion-1" class="nav-pill" data-station="1">
+                <svg class="check-icon" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"></path></svg>
+                Agua
+            </a>
+            <a href="#estacion-2" class="nav-pill" data-station="2">
+                <svg class="check-icon" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"></path></svg>
+                Cielo
+            </a>
+            <a href="#estacion-3" class="nav-pill" data-station="3">
+                <svg class="check-icon" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"></path></svg>
+                Poesía
+            </a>
+            <a href="#estacion-4" class="nav-pill" data-station="4">
+                <svg class="check-icon" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"></path></svg>
+                Mirar
+            </a>
+        </div>
+    </nav>
+    
+    <main id="main-content" class="container">
+        <!-- ESTACIÓN 1 -->
+        <section id="estacion-1" class="station">
+            <div class="station-header">
+                <h2><span aria-hidden="true">I.</span> Estación Agua (Tales)</h2>
+                <label class="station-check">
+                    <input type="checkbox" data-station="1"> Hecho
+                </label>
+            </div>
+            <div class="card">
+                <h3>Brindis de Calma (10 min)</h3>
+                <p>Brindemos con un vaso de agua. Por turnos, cada uno dice 3 cosas que la otra persona ayudó a disolver o calmar hoy (un estrés, un miedo, un cansancio, una prisa...).</p>
+                <div class="form-group">
+                    <label for="agua-1">Cosa que disolviste #1</label>
+                    <input type="text" id="agua-1" maxlength="120" data-station="1" data-field="agua-1">
+                    <div class="char-counter">0/120</div>
+                </div>
+                 <div class="form-group">
+                    <label for="agua-2">Cosa que disolviste #2</label>
+                    <input type="text" id="agua-2" maxlength="120" data-station="1" data-field="agua-2">
+                    <div class="char-counter">0/120</div>
+                </div>
+                 <div class="form-group">
+                    <label for="agua-3">Cosa que disolviste #3</label>
+                    <input type="text" id="agua-3" maxlength="120" data-station="1" data-field="agua-3">
+                    <div class="char-counter">0/120</div>
+                </div>
+                <p contenteditable="true" class="editable-phrase" data-station="1" data-field="frase-agua">Si te falta calma, te presto la mía.</p>
+            </div>
+        </section>
+
+        <!-- ESTACIÓN 2 -->
+        <section id="estacion-2" class="station">
+            <div class="station-header">
+                <h2><span aria-hidden="true">II.</span> Estación "Mismo Cielo" (Stellarium)</h2>
+                 <label class="station-check">
+                    <input type="checkbox" data-station="2"> Hecho
+                </label>
+            </div>
+            <div class="card">
+                <h3>Bajo las mismas estrellas (17-20 min)</h3>
+                <a href="https://stellarium-web.org/" target="_blank" rel="noopener noreferrer" class="btn" aria-label="Abrir Stellarium Web en una nueva pestaña" style="margin-bottom: 1.5rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18.26l-7.053 3.948 1.575-7.928L.587 8.792l8.064-.928L12 .5l3.35 7.364 8.064.928-5.935 5.488 1.575 7.928z"></path></svg>
+                    Abrir Stellarium Web
+                </a>
+                <ol style="margin-top: 1.5rem;">
+                    <li>Busquen <strong>la misma ciudad</strong> y pulsen "Ahora" para sincronizar el cielo.</li>
+                    <li>Activen las líneas de constelaciones y el modo noche si lo prefieren.</li>
+                    <li>Cuenten "3, 2, 1..." y cada uno apunte a <strong>la misma constelación</strong> (sugerencia: Orión, Pléyades, Escorpio).</li>
+                </ol>
+                <div class="form-group">
+                    <label for="estrella-deseo">Nuestra estrella del deseo</label>
+                    <input type="text" id="estrella-deseo" data-station="2" data-field="estrella-deseo" class="print-content" placeholder="Ej: La más brillante de Orión">
+                </div>
+                <div class="form-group">
+                    <label for="promesa-cielo">Una promesa en 7 palabras</label>
+                    <input type="text" id="promesa-cielo" data-station="2" data-field="promesa-cielo" class="print-content">
+                </div>
+                <div class="form-group">
+                    <label for="leyenda-cielo">Nuestra Leyenda</label>
+                    <textarea id="leyenda-cielo" data-station="2" data-field="leyenda-cielo" placeholder="Escriban aquí una pequeña leyenda sobre vuestra estrella y vuestra promesa."></textarea>
+                </div>
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label>Sube una captura de vuestro cielo</label>
+                    <div id="drop-area">
+                        <p>Arrastra y suelta imágenes aquí, o haz clic para seleccionar</p>
+                        <input type="file" id="file-elem" multiple accept="image/*" class="visually-hidden" style="display:none">
+                    </div>
+                    <div id="gallery-preview"></div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ESTACIÓN 3 -->
+        <section id="estacion-3" class="station">
+            <div class="station-header">
+                <h2><span aria-hidden="true">III.</span> Cacería Poética (Arts & Culture)</h2>
+                <label class="station-check">
+                    <input type="checkbox" data-station="3"> Hecho
+                </label>
+            </div>
+            <div class="card">
+                <h3>En busca del arte perdido (20-25 min)</h3>
+                <p>Usando Google Arts & Culture, busquen juntos estos 4 tesoros. Guarden el enlace y pónganle un título nuevo.</p>
+                <a href="https://artsandculture.google.com/search/streetview?project=streetviews" target="_blank" rel="noopener noreferrer" class="btn" aria-label="Abrir Google Arts & Culture en una nueva pestaña" style="margin-bottom: 1.5rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"></path></svg>
+                    Abrir Arts & Culture
+                </a>
+                <div class="card" style="background-color: #182231; margin-top: 1.5rem;">
+                    <h4>1. Obra con azul dominante</h4>
+                    <div class="form-group print-content" data-print-label="Enlace Azul">
+                         <label for="caceria-1-link">Enlace a la obra</label>
+                         <input type="url" id="caceria-1-link" data-station="3" data-field="caceria-1-link" placeholder="Pega el enlace de Street View aquí">
+                    </div>
+                    <div class="form-group print-content" data-print-label="Título Inventado Azul">
+                        <label for="caceria-1-title">Título inventado</label>
+                        <input type="text" id="caceria-1-title" data-station="3" data-field="caceria-1-title">
+                    </div>
+                     <div class="form-group print-content" data-print-label="Frase Breve Azul">
+                        <label for="caceria-1-frase">Frase breve (máx. 80)</label>
+                        <textarea id="caceria-1-frase" maxlength="80" data-station="3" data-field="caceria-1-frase"></textarea>
+                    </div>
+                </div>
+                
+                <div class="card" style="background-color: #182231;">
+                    <h4>2. Figura de mujer leyendo</h4>
+                    <div class="form-group print-content" data-print-label="Enlace Lectora"><label for="caceria-2-link">Enlace</label><input type="url" id="caceria-2-link" data-station="3" data-field="caceria-2-link" placeholder="Pega el enlace de Street View aquí"></div>
+                    <div class="form-group print-content" data-print-label="Título Lectora"><label for="caceria-2-title">Título inventado</label><input type="text" id="caceria-2-title" data-station="3" data-field="caceria-2-title"></div>
+                    <div class="form-group print-content" data-print-label="Frase Lectora"><label for="caceria-2-frase">Frase breve (máx. 80)</label><textarea id="caceria-2-frase" maxlength="80" data-station="3" data-field="caceria-2-frase"></textarea></div>
+                </div>
+                <div class="card" style="background-color: #182231;">
+                    <h4>3. Flores (bonus si son tulipanes)</h4>
+                    <div class="form-group print-content" data-print-label="Enlace Flores"><label for="caceria-3-link">Enlace</label><input type="url" id="caceria-3-link" data-station="3" data-field="caceria-3-link" placeholder="Pega el enlace de Street View aquí"></div>
+                    <div class="form-group print-content" data-print-label="Título Flores"><label for="caceria-3-title">Título inventado</label><input type="text" id="caceria-3-title" data-station="3" data-field="caceria-3-title"></div>
+                    <div class="form-group print-content" data-print-label="Frase Flores"><label for="caceria-3-frase">Frase breve (máx. 80)</label><textarea id="caceria-3-frase" maxlength="80" data-station="3" data-field="caceria-3-frase"></textarea></div>
+                </div>
+                <div class="card" style="background-color: #182231;">
+                    <h4>4. Un cielo o tema astronómico</h4>
+                    <div class="form-group print-content" data-print-label="Enlace Cielo"><label for="caceria-4-link">Enlace</label><input type="url" id="caceria-4-link" data-station="3" data-field="caceria-4-link" placeholder="Pega el enlace de Street View aquí"></div>
+                    <div class="form-group print-content" data-print-label="Título Cielo"><label for="caceria-4-title">Título inventado</label><input type="text" id="caceria-4-title" data-station="3" data-field="caceria-4-title"></div>
+                    <div class="form-group print-content" data-print-label="Frase Cielo"><label for="caceria-4-frase">Frase breve (máx. 80)</label><textarea id="caceria-4-frase" maxlength="80" data-station="3" data-field="caceria-4-frase"></textarea></div>
+                </div>
+
+                <p contenteditable="true" class="editable-phrase" data-station="3" data-field="frase-caceria">Calma que corta como vidrio.</p>
+            </div>
+        </section>
+
+        <!-- ESTACIÓN 4 -->
+        <section id="estacion-4" class="station">
+            <div class="station-header">
+                <h2><span aria-hidden="true">IV.</span> Mirar Lento (Louvre)</h2>
+                <label class="station-check">
+                    <input type="checkbox" data-station="4"> Hecho
+                </label>
+            </div>
+            <div class="card">
+                <h3>El arte de la pausa (20-25 min)</h3>
+                <p>Elijan una sala en el Louvre virtual. Miren una misma pieza durante 60 segundos en silencio. Luego, conversen sobre ella otros 60 segundos. Repitan con 3 piezas.</p>
+                <a href="https://www.louvre.fr/es/visitas-virtuales" target="_blank" rel="noopener noreferrer" class="btn" aria-label="Abrir visitas virtuales del Louvre en una nueva pestaña" style="margin-bottom: 1.5rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
+                    Visitar el Louvre
+                </a>
+                <div class="timer-controls">
+                    <span id="timer-display">60</span>
+                    <button id="timer-start" class="btn">Iniciar</button>
+                    <button id="timer-mute" class="btn" aria-label="Silenciar sonido del temporizador">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="icon-mute"><path d="M16.5 12A4.5 4.5 0 0012 7.5v-.94l5.353 5.353.147-.147-1.414-1.414-.147.147-1.414-1.414-.147.147-1.414-1.414-.147.147A4.5 4.5 0 0016.5 12zM21 12c0 4.28-2.99 7.86-7 8.77v-1.62c3.04-1.01 5-3.92 5-7.15s-1.96-6.14-5-7.15V3.23c4.01.91 7 4.49 7 8.77zM3 9v6h4l5 5V4L7 9H3z"/></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="icon-unmute" style="display:none;"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                    </button>
+                </div>
+                
+                <div class="card" style="background-color: #182231; margin-top:2rem;">
+                    <h4>Pieza 1: Microverso Dark (5-7-5 sílabas)</h4>
+                    <div class="form-group print-content" data-print-label="Microverso 1">
+                        <textarea data-station="4" data-field="verso-1">Dorado que hiere;
+promesa que no perdona;
+aun así te amo.</textarea>
+                    </div>
+                </div>
+                 <div class="card" style="background-color: #182231;">
+                    <h4>Pieza 2: Microverso Dark</h4>
+                     <div class="form-group print-content" data-print-label="Microverso 2">
+                        <textarea data-station="4" data-field="verso-2">Ojos de piedra;
+el tiempo nos mira fijo;
+yo miro tu luz.</textarea>
+                    </div>
+                </div>
+                 <div class="card" style="background-color: #182231;">
+                    <h4>Pieza 3: Microverso Dark</h4>
+                     <div class="form-group print-content" data-print-label="Microverso 3">
+                        <textarea data-station="4" data-field="verso-3"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GALERÍA Y TRÍPTICO -->
+        <section id="gallery-section" class="station">
+            <h2>Vuestra Galería</h2>
+            <div class="card">
+                <div class="carousel-container">
+                    <div id="carousel-slides">
+                        <div class="carousel-slide active">
+                            <p style="text-align:center; padding: 2rem;">Aún no hay imágenes. Sube capturas en las estaciones para verlas aquí.</p>
+                        </div>
+                    </div>
+                    <div class="carousel-nav">
+                        <button id="prev-btn" aria-label="Imagen anterior">&lt;</button>
+                        <button id="next-btn" aria-label="Siguiente imagen">&gt;</button>
+                    </div>
+                    <div id="carousel-dots" class="carousel-dots"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="triptych-section" class="station">
+            <h2>Nuestro Tríptico</h2>
+            <div class="card">
+                <p>De todas las imágenes que han guardado, elijan tres para crear un recuerdo visual de esta noche.</p>
+                <button id="create-triptych-btn" class="btn">Crear Tríptico</button>
+                <div id="triptych-grid">
+                    <div id="triptych-placeholder">El tríptico aparecerá aquí.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- POEMA DE CIERRE -->
+        <section id="cierre-section" class="station">
+            <h2>Poema de Cierre</h2>
+            <div class="card">
+                <div contenteditable="true" id="poem-output" class="editable-phrase" style="white-space: pre-wrap; text-align: center; font-size: 1.1rem; line-height: 1.8;" data-station="cierre" data-field="poema">La noche borra
+el peso del día. Queda
+tu voz, y este cielo.</div>
+                <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem;">
+                    <button id="copy-poem-btn" class="btn">Copiar Poema</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESUMEN FINAL -->
+        <section id="resumen-section" class="station">
+            <h2>Un Regalo de Recuerdos</h2>
+            <div class="card">
+                <p>Aquí tenéis un resumen de vuestra noche, un pequeño presente digital con todas las respuestas y creaciones. Se actualiza en tiempo real. Podéis usar el botón "Imprimir / Exportar a PDF" del final para guardarlo como un recuerdo tangible.</p>
+                <div id="summary-content" style="margin-top: 2rem;">
+                    <!-- El resumen se generará aquí -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-buttons">
+            <button class="btn" onclick="window.print()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+                Imprimir / Exportar a PDF
+            </button>
+        </div>
+        <p contenteditable="true" class="editable-phrase" data-station="footer" data-field="frase-final">Próxima vez, mismo cielo… sin pantallas.</p>
+    </footer>
+
+    <div id="lightbox" role="dialog" aria-modal="true" aria-label="Vista de imagen a pantalla completa">
+        <button class="close-btn" aria-label="Cerrar vista de imagen">&times;</button>
+        <img src="" alt="Vista ampliada">
+    </div>
+
+    <!-- Script en el mismo documento -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- ESTADO GLOBAL Y LOCALSTORAGE ---
+            const state = {
+                images: [], // Almacenará URLs de objetos de imagen
+                completedStations: {},
+                data: {}
+            };
+
+            function saveData() {
+                const dataToSave = {};
+                document.querySelectorAll('[data-station][data-field]').forEach(el => {
+                    const station = el.dataset.station;
+                    const field = el.dataset.field;
+                    if (!dataToSave[station]) dataToSave[station] = {};
+                    dataToSave[station][field] = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ? el.value : el.innerHTML;
+                });
+                localStorage.setItem('nocheEstrellasData', JSON.stringify(dataToSave));
+            }
+
+            function loadData() {
+                const savedData = JSON.parse(localStorage.getItem('nocheEstrellasData'));
+                if (savedData) {
+                    state.data = savedData;
+                    document.querySelectorAll('[data-station][data-field]').forEach(el => {
+                        const station = el.dataset.station;
+                        const field = el.dataset.field;
+                        if (savedData[station] && savedData[station][field]) {
+                             if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                                 el.value = savedData[station][field];
+                             } else {
+                                 el.innerHTML = savedData[station][field];
+                             }
+                        }
+                    });
+                }
+                const savedChecks = JSON.parse(localStorage.getItem('nocheEstrellasChecks'));
+                if(savedChecks) {
+                    state.completedStations = savedChecks;
+                    Object.keys(savedChecks).forEach(stationId => {
+                        if(savedChecks[stationId]) {
+                            const checkbox = document.querySelector(`input[type="checkbox"][data-station="${stationId}"]`);
+                            if (checkbox) checkbox.checked = true;
+                            updateNavPill(stationId, true);
+                        }
+                    });
+                }
+                updateCharCounters();
+                preparePrintableContent();
+                updateSummary();
+            }
+
+            // --- COUNTDOWN ---
+            // Se ha eliminado la funcionalidad del countdown
+
+            // --- NAVEGACIÓN Y PROGRESO ---
+            const progressBar = document.getElementById('progress-bar');
+            const mainContent = document.getElementById('main-content');
+            const navPills = document.querySelectorAll('.nav-pill');
+            const sections = document.querySelectorAll('.station');
+
+            function updateProgressBar() {
+                const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const scrolled = window.scrollY;
+                const progress = (scrolled / scrollableHeight) * 100;
+                progressBar.style.width = `${progress}%`;
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const id = entry.target.getAttribute('id');
+                    const navPill = document.querySelector(`.nav-pill[href="#${id}"]`);
+                    if (entry.isIntersecting) {
+                        navPills.forEach(pill => pill.classList.remove('active'));
+                        if(navPill) navPill.classList.add('active');
+                    }
+                });
+            }, { rootMargin: "-50% 0px -50% 0px" });
+
+            sections.forEach(section => observer.observe(section));
+            window.addEventListener('scroll', updateProgressBar);
+            
+            // --- MANEJO DE ESTACIONES Y FORMULARIOS ---
+            document.querySelectorAll('input[type="checkbox"][data-station]').forEach(checkbox => {
+                checkbox.addEventListener('change', (e) => {
+                    const stationId = e.target.dataset.station;
+                    const isCompleted = e.target.checked;
+                    state.completedStations[stationId] = isCompleted;
+                    localStorage.setItem('nocheEstrellasChecks', JSON.stringify(state.completedStations));
+                    updateNavPill(stationId, isCompleted);
+                });
+            });
+
+            function updateNavPill(stationId, isCompleted) {
+                 const pill = document.querySelector(`.nav-pill[data-station="${stationId}"]`);
+                 if(pill) {
+                     pill.classList.toggle('completed', isCompleted);
+                 }
+            }
+            
+            // Guardado automático y contadores de caracteres
+            document.querySelectorAll('[data-station][data-field]').forEach(el => {
+                el.addEventListener('input', () => {
+                     saveData();
+                     if (el.matches('input[type="text"], textarea')) {
+                        updateCharCounter(el);
+                     }
+                     preparePrintableContent();
+                     updateSummary();
+                });
+            });
+
+            function updateCharCounter(el) {
+                const counter = el.nextElementSibling;
+                if (counter && counter.classList.contains('char-counter')) {
+                    counter.textContent = `${el.value.length}/${el.maxLength}`;
+                }
+            }
+
+             function updateCharCounters() {
+                 document.querySelectorAll('input[type="text"][maxlength], textarea[maxlength]').forEach(updateCharCounter);
+            }
+
+
+            // --- UPLOADER DE IMÁGENES (ESTACIÓN 2) ---
+            const dropArea = document.getElementById('drop-area');
+            const fileElem = document.getElementById('file-elem');
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, () => dropArea.classList.add('highlight'), false);
+            });
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, () => dropArea.classList.remove('highlight'), false);
+            });
+
+            dropArea.addEventListener('click', () => fileElem.click());
+            dropArea.addEventListener('drop', handleDrop, false);
+            fileElem.addEventListener('change', (e) => handleFiles(e.target.files));
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            function handleDrop(e) {
+                let dt = e.dataTransfer;
+                let files = dt.files;
+                handleFiles(files);
+            }
+
+            function handleFiles(files) {
+                [...files].forEach(file => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const url = e.target.result;
+                            state.images.push(url);
+                            updateGalleryAndCarousel();
+                        };
+                        reader.readAsDataURL(file); // Usamos DataURL para poder guardarlas si fuera necesario
+                    }
+                });
+            }
+
+            // --- GALERÍA Y CARRUSEL ---
+            const carouselSlidesContainer = document.getElementById('carousel-slides');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const dotsContainer = document.getElementById('carousel-dots');
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = lightbox.querySelector('img');
+            const lightboxClose = lightbox.querySelector('.close-btn');
+            let currentSlide = 0;
+
+            function updateGalleryAndCarousel() {
+                // Actualizar preview de Estación 2
+                const galleryPreview = document.getElementById('gallery-preview');
+                galleryPreview.innerHTML = '';
+                state.images.forEach(url => {
+                    galleryPreview.innerHTML += `<img src="${url}" alt="Vista previa de imagen subida">`;
+                });
+
+                // Actualizar carrusel
+                carouselSlidesContainer.innerHTML = '';
+                dotsContainer.innerHTML = '';
+                if(state.images.length === 0) {
+                     carouselSlidesContainer.innerHTML = `<div class="carousel-slide active"><p style="text-align:center; padding: 2rem;">Aún no hay imágenes.</p></div>`;
+                     prevBtn.style.display = 'none';
+                     nextBtn.style.display = 'none';
+                     return;
+                }
+                
+                prevBtn.style.display = 'block';
+                nextBtn.style.display = 'block';
+
+                state.images.forEach((url, index) => {
+                    const slide = document.createElement('div');
+                    slide.className = 'carousel-slide';
+                    slide.innerHTML = `<img src="${url}" alt="Imagen de la galería #${index + 1}" data-index="${index}">`;
+                    carouselSlidesContainer.appendChild(slide);
+
+                    const dot = document.createElement('span');
+                    dot.className = 'carousel-dot';
+                    dot.dataset.index = index;
+                    dotsContainer.appendChild(dot);
+                });
+                showSlide(currentSlide);
+            }
+
+            function showSlide(index) {
+                const slides = document.querySelectorAll('.carousel-slide');
+                const dots = document.querySelectorAll('.carousel-dot');
+                if (slides.length === 0) return;
+                
+                if (index >= slides.length) currentSlide = 0;
+                if (index < 0) currentSlide = slides.length - 1;
+                
+                slides.forEach(slide => slide.classList.remove('active'));
+                dots.forEach(dot => dot.classList.remove('active'));
+
+                slides[currentSlide].classList.add('active');
+                dots[currentSlide].classList.add('active');
+            }
+            
+            nextBtn.addEventListener('click', () => { currentSlide++; showSlide(currentSlide); });
+            prevBtn.addEventListener('click', () => { currentSlide--; showSlide(currentSlide); });
+            dotsContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('carousel-dot')) {
+                    currentSlide = parseInt(e.target.dataset.index);
+                    showSlide(currentSlide);
+                }
+            });
+
+            carouselSlidesContainer.addEventListener('click', (e) => {
+                if(e.target.tagName === 'IMG') {
+                    lightboxImg.src = e.target.src;
+                    lightbox.classList.add('show');
+                }
+            });
+            lightboxClose.addEventListener('click', () => lightbox.classList.remove('show'));
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox) lightbox.classList.remove('show');
+            });
+
+
+            // --- TRÍPTICO ---
+            const createTriptychBtn = document.getElementById('create-triptych-btn');
+            const triptychGrid = document.getElementById('triptych-grid');
+
+            createTriptychBtn.addEventListener('click', () => {
+                if (state.images.length < 3) {
+                    createTriptychBtn.textContent = 'Necesitas 3 imágenes';
+                    setTimeout(()=> createTriptychBtn.textContent = 'Crear Tríptico', 2000);
+                    return;
+                }
+                const selectedImages = state.images.slice(0, 3);
+                triptychGrid.innerHTML = '';
+                selectedImages.forEach(url => {
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.alt = 'Imagen del tríptico';
+                    triptychGrid.appendChild(img);
+                });
+                 document.getElementById('triptych-placeholder').style.display = 'none';
+                 updateSummary();
+            });
+            
+            // --- TIMER (ESTACIÓN 4) ---
+            const timerDisplay = document.getElementById('timer-display');
+            const timerStartBtn = document.getElementById('timer-start');
+            const timerMuteBtn = document.getElementById('timer-mute');
+            let timerInterval;
+            let timerSeconds = 60;
+            let isMuted = false;
+            let audioCtx;
+            
+            timerStartBtn.addEventListener('click', () => {
+                if (timerStartBtn.textContent === 'Iniciar') {
+                    timerStartBtn.textContent = 'Pausa';
+                    startTimer();
+                } else {
+                    timerStartBtn.textContent = 'Iniciar';
+                    clearInterval(timerInterval);
+                }
+            });
+
+            timerMuteBtn.addEventListener('click', () => {
+                isMuted = !isMuted;
+                timerMuteBtn.querySelector('.icon-mute').style.display = isMuted ? 'block' : 'none';
+                timerMuteBtn.querySelector('.icon-unmute').style.display = isMuted ? 'none' : 'block';
+            });
+
+            function startTimer() {
+                timerInterval = setInterval(() => {
+                    timerSeconds--;
+                    timerDisplay.textContent = timerSeconds;
+                    if (timerSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        timerDisplay.textContent = '¡Listo!';
+                        if (!isMuted) playTimerSound();
+                        setTimeout(() => {
+                            timerSeconds = 60;
+                            timerDisplay.textContent = timerSeconds;
+                            timerStartBtn.textContent = 'Iniciar';
+                        }, 2000);
+                    }
+                }, 1000);
+            }
+
+            function playTimerSound() {
+                if (!audioCtx) {
+                    try {
+                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    } catch(e) {
+                        console.error("Web Audio API is not supported in this browser");
+                        return;
+                    }
+                }
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.5);
+            }
+
+            // --- POEMA DE CIERRE ---
+            const copyPoemBtn = document.getElementById('copy-poem-btn');
+            const poemEl = document.getElementById('poem-output');
+            copyPoemBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(poemEl.innerText).then(() => {
+                    copyPoemBtn.textContent = '¡Copiado!';
+                    setTimeout(() => copyPoemBtn.textContent = 'Copiar Poema', 2000);
+                });
+            });
+
+            // --- RESUMEN FINAL ---
+            const summaryContent = document.getElementById('summary-content');
+
+            function updateSummary() {
+                const data = JSON.parse(localStorage.getItem('nocheEstrellasData')) || {};
+                
+                let summaryHTML = `<h3>Noche de Estrellas: ${new Date().toLocaleDateString('es-ES', {day: 'numeric', month: 'long', year: 'numeric'})}</h3>`;
+
+                // Estación 1
+                if (data['1']) {
+                    summaryHTML += `<div class="summary-part"><h4>Estación I: Agua</h4>`;
+                    summaryHTML += `<p><strong>Cosas que disolviste:</strong></p><ul>`;
+                    summaryHTML += `<li>${data['1']['agua-1'] || '(vacío)'}</li>`;
+                    summaryHTML += `<li>${data['1']['agua-2'] || '(vacío)'}</li>`;
+                    summaryHTML += `<li>${data['1']['agua-3'] || '(vacío)'}</li>`;
+                    summaryHTML += `</ul>`;
+                    summaryHTML += `<p class="summary-quote"><em>"${data['1']['frase-agua'] || ''}"</em></p></div>`;
+                }
+
+                // Estación 2
+                if (data['2']) {
+                    summaryHTML += `<div class="summary-part"><h4>Estación II: Cielo</h4>`;
+                    summaryHTML += `<p><strong>Nuestra estrella del deseo:</strong> ${data['2']['estrella-deseo'] || '(vacío)'}</p>`;
+                    summaryHTML += `<p><strong>Nuestra promesa:</strong> "${data['2']['promesa-cielo'] || '(vacío)'}"</p>`;
+                    if (data['2']['leyenda-cielo']) {
+                         summaryHTML += `<p><strong>Nuestra leyenda:</strong> <em class="summary-gemini">${(data['2']['leyenda-cielo']).replace(/\n/g, '<br>')}</em></p>`;
+                    }
+                    summaryHTML += `</div>`;
+                }
+
+                // Estación 3
+                if (data['3']) {
+                    summaryHTML += `<div class="summary-part"><h4>Estación III: Cacería Poética</h4>`;
+                    summaryHTML += `<p><strong>1. Azul dominante:</strong> "${data['3']['caceria-1-title'] || '(vacío)'}" - <em>${data['3']['caceria-1-frase'] || '(vacío)'}</em></p>`;
+                    summaryHTML += `<p><strong>2. Mujer leyendo:</strong> "${data['3']['caceria-2-title'] || '(vacío)'}" - <em>${data['3']['caceria-2-frase'] || '(vacío)'}</em></p>`;
+                    summaryHTML += `<p><strong>3. Flores:</strong> "${data['3']['caceria-3-title'] || '(vacío)'}" - <em>${data['3']['caceria-3-frase'] || '(vacío)'}</em></p>`;
+                    summaryHTML += `<p><strong>4. Cielo:</strong> "${data['3']['caceria-4-title'] || '(vacío)'}" - <em>${data['3']['caceria-4-frase'] || '(vacío)'}</em></p>`;
+                    summaryHTML += `<p class="summary-quote"><em>"${data['3']['frase-caceria'] || ''}"</em></p></div>`;
+                }
+
+                // Estación 4
+                if (data['4']) {
+                    summaryHTML += `<div class="summary-part"><h4>Estación IV: Mirar Lento</h4>`;
+                    summaryHTML += `<p><strong>Microversos:</strong></p>`;
+                    summaryHTML += `<div class="summary-poem">${(data['4']['verso-1'] || '(vacío)').replace(/\n/g, '<br>')}</div>`;
+                    summaryHTML += `<div class="summary-poem">${(data['4']['verso-2'] || '(vacío)').replace(/\n/g, '<br>')}</div>`;
+                    summaryHTML += `<div class="summary-poem">${(data['4']['verso-3'] || '(vacío)').replace(/\n/g, '<br>')}</div></div>`;
+                }
+                
+                // Tríptico
+                const triptychImages = document.querySelectorAll('#triptych-grid img');
+                if (triptychImages.length > 0) {
+                    summaryHTML += `<div class="summary-part"><h4>Nuestro Tríptico</h4>`;
+                    summaryHTML += `<div class="summary-triptych">`;
+                    triptychImages.forEach(img => {
+                        summaryHTML += `<img src="${img.src}" alt="Imagen del tríptico">`;
+                    });
+                    summaryHTML += `</div></div>`;
+                }
+
+                // Poema de Cierre
+                if (data['cierre']) {
+                    summaryHTML += `<div class="summary-part"><h4>Poema de Cierre</h4>`;
+                    const poem = data['cierre']['poema'] || '';
+                    summaryHTML += `<div class="summary-poem">${poem.replace(/\n/g, '<br>')}</div></div>`;
+                }
+                
+                // Frase final
+                if (data['footer']) {
+                    summaryHTML += `<p class="summary-final-quote"><em>"${data['footer']['frase-final'] || ''}"</em></p>`;
+                }
+
+                summaryContent.innerHTML = summaryHTML;
+            }
+
+            // --- PREPARAR PARA IMPRESIÓN ---
+            function preparePrintableContent() {
+                // Título de portada
+                const printCover = document.createElement('div');
+                printCover.className = 'print-cover no-screen'; 
+                printCover.innerHTML = `<h1>${document.getElementById('main-title').textContent}</h1>`;
+                printCover.dataset.date = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+                if (document.querySelector('.print-cover')) {
+                    document.querySelector('.print-cover').remove();
+                }
+                document.body.prepend(printCover);
+
+                // Contenido de los inputs
+                document.querySelectorAll('.print-content').forEach(el => {
+                    const input = el.querySelector('input, textarea');
+                    if (input) {
+                        el.dataset.printContent = input.value;
+                    }
+                });
+            }
+
+
+            // --- INICIALIZACIÓN ---
+            loadData();
+            updateGalleryAndCarousel();
+            updateProgressBar();
+
+        });
+    </script>
+</body>
+</html>
+
